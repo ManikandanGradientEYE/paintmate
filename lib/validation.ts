@@ -118,6 +118,17 @@ export const reviewSchema = z.object({
 
 export const socialLinkSchema = z.object({
   platform: z.enum(SOCIAL_PLATFORMS),
-  url: z.string().trim().url("Use a full address, e.g. https://instagram.com/paintmate").max(500),
+  url: z
+    .string()
+    .trim()
+    .min(1, "Enter the link address")
+    // Accept "instagram.com/paintmate" or "www.…" by adding the missing scheme.
+    .transform((v) => (/^[a-z][a-z0-9+.-]*:\/\//i.test(v) ? v : `https://${v}`))
+    .pipe(
+      z
+        .string()
+        .url("Use a full address, e.g. https://instagram.com/paintmate")
+        .max(500, "That link is too long")
+    ),
   sortOrder: z.number().int().optional().default(0),
 });

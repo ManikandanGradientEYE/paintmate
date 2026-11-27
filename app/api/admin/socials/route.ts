@@ -15,7 +15,7 @@ export async function POST(request: NextRequest) {
   const parsed = socialLinkSchema.safeParse(body);
   if (!parsed.success) {
     return NextResponse.json(
-      { error: "Invalid link", issues: parsed.error.flatten() },
+      { error: parsed.error.issues[0]?.message ?? "Invalid link", issues: parsed.error.flatten() },
       { status: 400 }
     );
   }
